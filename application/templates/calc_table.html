@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Расчеты</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0;
+            text-align: center;
+        }
+        td.title {
+            padding: 8px;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        input {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            border: none;
+            padding: 8px;
+            display: block;
+        }
+        .readonly {
+            background-color: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <h1>Таблица расчетев</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Параметр</th>
+                <th>Значение</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="title">TPS на UC</td>
+                <td class="input"><input type="text" id="tps_per_uc" value="1" oninput="recalculate()"></td>
+            </tr>
+            <tr>
+                <td class="title">Кол-во транзакций на UC</td>
+                <td class="input"><input type="text" id="transactions_per_uc" value="1" oninput="recalculate()"></td>
+            </tr>
+            <tr>
+                <td class="title">Переиспользование сессии</td>
+                <td class="input"><input type="text" id="session_reuse" value="1" oninput="recalculate()"></td>
+            </tr>
+            <tr>
+                <td class="title">Основной TPS</td>
+                <td class="readonly"><input type="text" id="main_tps" class="readonly" readonly></td>
+            </tr>
+            <tr>
+                <td class="title">Время выполнения скрипта (сек.)</td>
+                <td class="input"><input type="text" id="script_time" value="1" oninput="recalculate()"></td>
+            </tr>
+            <tr>
+                <td class="title">Интенсивность одного пользователя (сек.)</td>
+                <td class="readonly"><input type="text" id="user_intensity" class="readonly" readonly></td>
+            </tr>
+            <tr>
+                <td class="title">Количество пользователей</td>
+                <td class="readonly"><input type="text" id="user_count" class="readonly" readonly></td>
+            </tr>
+            <tr>
+                <td class="title">Target Throughput</td>
+                <td class="readonly"><input type="text" id="target_throughput" class="readonly" readonly></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        function recalculate() {
+            const tpsPerUc = parseFloat(document.getElementById('tps_per_uc').value) || 1;
+            const transactionsPerUc = parseFloat(document.getElementById('transactions_per_uc').value) || 1;
+            const sessionReuse = parseFloat(document.getElementById('session_reuse').value) || 1;
+            const scriptTime = parseFloat(document.getElementById('script_time').value) || 1;
+
+            const mainTPS = tpsPerUc / transactionsPerUc / sessionReuse;
+            document.getElementById('main_tps').value = mainTPS.toFixed(2);
+
+            const userIntensity = 1 / scriptTime;
+            document.getElementById('user_intensity').value = userIntensity.toFixed(2);
+
+            const userCount = Math.ceil(mainTPS / userIntensity);
+            document.getElementById('user_count').value = userCount.toFixed(0);
+
+            const targetThroughput = mainTPS / userCount * 60;
+            document.getElementById('target_throughput').value = targetThroughput.toFixed(3);
+        }
+
+        recalculate();
+    </script>
+
+</body>
+</html>
